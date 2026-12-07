@@ -31,7 +31,7 @@ Chaque étape des consignes correspond à un notebook.
 
 Les approches essayées sont dans [`notebooks/experiences/`](notebooks/experiences/). Le notebook 05 résume ce que chacune a apporté.
 
-Le code réutilisé par les notebooks est dans [`src/`](src/) : le prétraitement dans `src/preprocessing/`, le modèle retenu dans `src/training.py` et la validation croisée dans `src/evaluation.py`.
+Le code réutilisé par les notebooks est dans [`src/`](src/) : le prétraitement dans `src/preprocessing/`, le modèle retenu dans `src/training.py` et la validation croisée dans `src/evaluation.py`. Le rôle de chaque module est décrit dans [`docs/architecture.md`](docs/architecture.md).
 
 ## Exécuter le projet
 
@@ -93,6 +93,8 @@ Cette commande est la même sur Windows, macOS et Linux, dans le terminal où `.
 
 La clé se place dans un fichier `.env` à la racine (`OPENAI_API_KEY=...`), ignoré par Git. Sans clé, ces notebooks n'évaluent que les méthodes sans LLM.
 
+Le détail de chaque expérience (dépendances, durée, fichiers produits) est dans [`docs/utilisation.md`](docs/utilisation.md).
+
 ## Organisation du dépôt
 
 ```text
@@ -109,8 +111,15 @@ La clé se place dans un fichier `.env` à la racine (`OPENAI_API_KEY=...`), ign
 
 Python 3.14, pandas, NumPy, scikit-learn, XGBoost, SciPy, Matplotlib et seaborn. Expériences RAG : ChromaDB, sentence-transformers et l'API OpenAI.
 
-## Documentation complémentaire
+## Utilisation de l'intelligence artificielle
 
-- [Installation et utilisation](docs/utilisation.md) : installation détaillée et dépannage.
+Nous avons utilisé Claude (Anthropic), notamment avec Claude Code, comme assistant pendant le travail : pour écrire et déboguer du code Python, et pour rédiger et relire les textes des notebooks et de la documentation. Nous avons relu, vérifié et exécuté tout ce qui en est sorti. Les choix de méthode, l'interprétation des résultats et les conclusions sont les nôtres.
+
+## Documentation
+
+- [Installation et utilisation](docs/utilisation.md) : installation détaillée, expériences optionnelles et dépannage.
+- [Architecture](docs/architecture.md) : organisation du dépôt et rôle de chaque module de `src/`.
 - [Collaboration](docs/collaboration.md) : travail à deux avec Git et GitHub.
 - [Consignes universitaires](docs/consignes-universitaires.md) : exigences, livrables et barème.
+- [Travail de mi-session](docs/travail-de-mi-session-v2.pdf) : version remise à la mi-session (PDF).
+- [Figures](docs/figures/) : figures produites par les notebooks, dont la capture de la soumission Kaggle.

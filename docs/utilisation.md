@@ -49,7 +49,7 @@ Dans le terminal avec `.venv` activé, lancer un fichier Python avec :
 python chemin\vers\script.py
 ```
 
-Remplacer `chemin\vers\script.py` par le chemin du fichier à exécuter, depuis la racine du projet. C'est un exemple pour les futurs scripts : le projet ne contient pas encore de programme principal. Les modules de `src` peuvent être importés dans les notebooks, par exemple avec `from src import preprocessing`.
+Remplacer `chemin\vers\script.py` par le chemin du fichier à exécuter, depuis la racine du projet. Le projet n'a pas de programme principal : tout s'exécute depuis les notebooks. Les modules de `src` s'importent directement, par exemple avec `from src import preprocessing`.
 
 ### 4. Reprendre le travail une autre journée
 
@@ -75,17 +75,13 @@ Les appels au LLM exigent une clé OpenAI. Créer à la racine un fichier `.env`
 
 ### 6. Expérience XGBoost (optionnelle)
 
-Le notebook [`notebooks/experiences/03_xgboost.ipynb`](../notebooks/experiences/03_xgboost.ipynb) demande XGBoost :
-
-```powershell
-python -m pip install -e ".[xgboost]"
-```
-
-Il n'utilise aucune clé d'API. Il relit en lecture seule les caches des expériences RAG s'ils existent dans `data/cache_rag/`, pour comparer les résultats, et écrit une soumission dans `submissions/03_xgboost.csv`. La recherche aléatoire des hyperparamètres prend environ 3 minutes; mettre `RUN_SEARCH = False` pour l'ignorer.
+Le notebook [`notebooks/experiences/03_xgboost.ipynb`](../notebooks/experiences/03_xgboost.ipynb) utilise XGBoost, déjà installé à l'étape 1. Il n'utilise aucune clé d'API. Il relit en lecture seule les caches des expériences RAG s'ils existent dans `data/cache_rag/`, pour comparer les résultats, et écrit une soumission dans `submissions/03_xgboost.csv`. La recherche aléatoire des hyperparamètres prend environ 3 minutes; mettre `RUN_SEARCH = False` pour l'ignorer.
 
 ### 7. Expérience d'ensemble (optionnelle)
 
-Le notebook [`notebooks/experiences/04_ensemble.ipynb`](../notebooks/experiences/04_ensemble.ipynb) compare cinq modèles (Lasso, ElasticNet, Kernel Ridge, Gradient Boosting, XGBoost) et les combine. Il demande la même dépendance que l'expérience XGBoost (`python -m pip install -e ".[xgboost]"`). L'exécution complète prend environ 3 minutes et écrit une soumission dans `submissions/04_ensemble.csv`.
+Le notebook [`notebooks/experiences/04_ensemble.ipynb`](../notebooks/experiences/04_ensemble.ipynb) compare cinq modèles (Lasso, ElasticNet, Kernel Ridge, Gradient Boosting, XGBoost) et les combine. L'exécution complète prend environ 3 minutes et écrit une soumission dans `submissions/04_ensemble.csv`.
+
+Les notebooks 05 à 08 de `notebooks/experiences/` règlent Kernel Ridge et Gradient Boosting, et comparent des ensembles de trois et de quatre modèles. Ils n'ont besoin d'aucune dépendance supplémentaire.
 
 ## En cas de problème
 
@@ -106,16 +102,16 @@ Vérifier que l'installation de l'étape 1 s'est terminée sans erreur. Dans VS 
 
 1. Consulter [Data sur Kaggle](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data), vérifier les règles et télécharger manuellement les fichiers autorisés.
 2. Décompresser directement dans `data/` : `train.csv`, `test.csv`, `sample_submission.csv` et `data_description.txt`.
-3. Ouvrir [le choix du problème](../notebooks/01_choix_probleme.ipynb), puis [la présentation du problème](../notebooks/02_presentation_probleme.ipynb) avec le kernel `.venv`. Exécuter les cellules du notebook 02 pour afficher les données et les contrôles. Poursuivre ensuite avec [l'analyse exploratoire](../notebooks/03_analyse_exploratoire.ipynb), dont la trame reste à compléter. Les notebooks de prétraitement et de modélisation existants restent réservés aux étapes suivantes.
-4. Importer ultérieurement les modules avec `from src import preprocessing`, par exemple, sans modifier manuellement `sys.path`.
+3. Exécuter les notebooks de [`notebooks/`](../notebooks/) avec le kernel `.venv`, de [01](../notebooks/01_choix_probleme.ipynb) à [07](../notebooks/07_analyse_critique.ipynb). Chacun est indépendant : ils relisent tous les données de `data/`.
+4. Les modules de `src` s'importent avec `from src import preprocessing`, par exemple, sans modifier manuellement `sys.path`.
 5. Construire les chemins avec `pathlib.Path`. Vérifier `Path.cwd()` et repérer explicitement la racine contenant `pyproject.toml`; le kernel peut démarrer à la racine ou dans `notebooks/`.
-6. Après développement, redémarrer le kernel et exécuter toutes les cellules dans l'ordre.
-7. Générer ultérieurement les CSV `Id,SalePrice` dans `submissions/`, dans l'ordre de `sample_submission.csv`; soumettre sur Kaggle et conserver captures, score et paramètres dans `docs/`.
+6. Après une modification, redémarrer le kernel et exécuter toutes les cellules dans l'ordre.
+7. Le [notebook 05](../notebooks/05_solution.ipynb) réécrit le fichier de prédiction `submissions/05_ensemble.csv` (colonnes `Id,SalePrice`, dans l'ordre de `sample_submission.csv`). La capture de la soumission Kaggle est dans `docs/figures/06_kaggle_soumission.png`.
 
 ## Reproductibilité scientifique
 
 - Chaque étudiant utilise son propre `.venv` et Python 3.14.
-- `pyproject.toml` centralise les dépendances, sans verrouillage exact. Après installation validée : `python -m pip freeze > docs/environnement-local.txt`. Vérifier et annoter toute ligne éditable contenant un chemin local avant partage; cet instantané documente l'expérience et ne remplace pas un verrouillage.
+- `pyproject.toml` centralise les dépendances, sans verrouillage exact. Pour garder une trace des versions installées, on peut lancer `python -m pip freeze > docs/environnement-local.txt` (fichier facultatif, absent du dépôt). Vérifier et annoter toute ligne éditable contenant un chemin local avant partage; cet instantané documente l'expérience et ne remplace pas un verrouillage.
 - Fixer et consigner un `random_state` pour les opérations aléatoires qui le permettent. Cela ne garantit pas une identité numérique entre plateformes.
 - Séparer entraînement et validation avant les transformations apprises et les choix guidés par la cible.
 - Ajuster imputation, encodage, standardisation et sélection dans les futurs pipelines, uniquement sur l'entraînement de chaque pli, sans apprendre de la validation ou de `test.csv`.
